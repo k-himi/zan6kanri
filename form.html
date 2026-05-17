@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>残6届け用紙 入力フォーム</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5f4ef;
+  --paper: #fce8ec;
+  --paper-border: #d4a8b0;
+  --ink: #1a1815;
+  --ink-soft: #5c5950;
+  --ink-faint: #a8a499;
+  --line: #d9d4c5;
+  --line-soft: #ebe6d8;
+  --critical: #b8312f;
+  --warning: #c47a1f;
+  --ok: #4a7c4a;
+  --critical-bg: #f4d4d4;
+  --warning-bg: #f5e3c8;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Noto Sans JP', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "palt";
+  min-height: 100vh;
+  padding: 40px 20px;
+}
+
+.container {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.header {
+  margin-bottom: 24px;
+}
+.header h1 {
+  font-size: 24px;
+  font-weight: 900;
+  margin-bottom: 4px;
+}
+.header p {
+  font-size: 13px;
+  color: var(--ink-soft);
+  line-height: 1.7;
+}
+
+/* 届け用紙フォーム */
+.paper {
+  background: var(--paper);
+  border: 2px solid var(--paper-border);
+  padding: 36px 40px;
+  position: relative;
+  margin-bottom: 24px;
+}
+.paper::before {
+  content: "";
+  position: absolute;
+  top: 6px; left: 6px; right: 6px; bottom: 6px;
+  border: 1px solid rgba(212,168,176,0.4);
+  pointer-events: none;
+}
+.paper-title {
+  font-size: 26px;
+  font-weight: 900;
+  text-align: center;
+  margin-bottom: 28px;
+  letter-spacing: 0.05em;
+}
+.row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+.lbl {
+  font-size: 15px;
+  white-space: nowrap;
+}
+.spacer { flex: 1; }
+input[type="number"], input[type="text"] {
+  border: none;
+  border-bottom: 1.5px solid var(--ink);
+  background: transparent;
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 16px;
+  padding: 4px 6px;
+  outline: none;
+  transition: border-color 0.15s;
+  color: var(--ink);
+}
+input:focus { border-bottom-color: var(--critical); }
+input.num { width: 56px; text-align: center; font-family: 'JetBrains Mono', monospace; }
+input.num-md { width: 80px; text-align: center; font-family: 'JetBrains Mono', monospace; }
+input.name { width: 220px; }
+input.subject { width: 260px; }
+input.teacher { width: 240px; }
+textarea {
+  width: 100%;
+  border: 1px solid var(--ink);
+  background: transparent;
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 14px;
+  padding: 10px 12px;
+  outline: none;
+  resize: vertical;
+  min-height: 64px;
+  margin-top: 6px;
+}
+.divider {
+  margin: 22px 0 18px;
+  border-top: 1px dashed rgba(0,0,0,0.2);
+}
+
+.buttons {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+  flex-wrap: wrap;
+}
+.btn {
+  padding: 12px 24px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1.5px solid var(--ink);
+  background: var(--ink);
+  color: white;
+  border-radius: 2px;
+  transition: all 0.15s;
+}
+.btn:hover { background: white; color: var(--ink); }
+.btn.secondary { background: white; color: var(--ink); }
+.btn.secondary:hover { background: var(--ink); color: white; }
+
+.output {
+  margin-top: 24px;
+  display: none;
+}
+.output.show { display: block; }
+.output-section {
+  background: white;
+  border: 1px solid var(--line);
+  margin-bottom: 20px;
+}
+.output-section .head {
+  padding: 14px 22px;
+  border-bottom: 1px solid var(--line-soft);
+  background: #faf9f4;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.output-section .head h3 {
+  font-size: 14px;
+  font-weight: 700;
+}
+.output-section .head .meta {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+.output-section .body { padding: 20px 22px; }
+.output-code {
+  background: var(--ink);
+  color: #faf9f4;
+  padding: 16px 20px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  line-height: 1.7;
+  overflow-x: auto;
+  white-space: pre;
+  margin: 0;
+  border-radius: 2px;
+}
+.output-code .label { color: #95b5d4; }
+.hint {
+  font-size: 11px;
+  color: var(--ink-soft);
+  margin-top: 8px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.judge-banner {
+  padding: 12px 20px;
+  font-size: 14px;
+  font-weight: 700;
+  border-radius: 2px;
+  margin-bottom: 18px;
+}
+.judge-banner.critical {
+  background: var(--critical-bg);
+  color: var(--critical);
+  border: 1.5px solid var(--critical);
+}
+.judge-banner.warning {
+  background: var(--warning-bg);
+  color: var(--warning);
+  border: 1.5px solid var(--warning);
+}
+.judge-banner.ok {
+  background: #d9e8d2;
+  color: var(--ok);
+  border: 1.5px solid #6a9050;
+}
+
+/* 印刷用プレビュー */
+.print-paper {
+  background: var(--paper);
+  border: 2px solid var(--paper-border);
+  padding: 40px 44px;
+  position: relative;
+  margin: 0;
+}
+.print-paper::before {
+  content: "";
+  position: absolute;
+  top: 6px; left: 6px; right: 6px; bottom: 6px;
+  border: 1px solid rgba(212,168,176,0.5);
+  pointer-events: none;
+}
+.print-paper .p-title {
+  font-size: 22px;
+  font-weight: 900;
+  text-align: center;
+  margin-bottom: 24px;
+  letter-spacing: 0.08em;
+}
+.print-paper .p-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.print-paper .field {
+  display: inline-block;
+  border-bottom: 1.5px solid var(--ink);
+  min-width: 50px;
+  padding: 0 4px;
+  text-align: center;
+  font-weight: 500;
+}
+.print-paper .field.long { min-width: 220px; text-align: left; padding-left: 8px; }
+.print-paper .field.medium { min-width: 80px; }
+.print-paper .stamps {
+  display: flex;
+  gap: 12px;
+}
+.print-paper .stamp {
+  position: relative;
+}
+.print-paper .stamp .lab {
+  background: var(--ink);
+  color: white;
+  padding: 2px 8px;
+  font-size: 10px;
+  display: inline-block;
+  margin-bottom: 2px;
+}
+.print-paper .stamp .box {
+  width: 70px;
+  height: 60px;
+  border: 1.5px solid var(--ink);
+}
+.print-paper .p-footer {
+  margin-top: 30px;
+  text-align: right;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+@media print {
+  body { background: white; padding: 0; }
+  .header, .container > .paper, .buttons,
+  .output-section:not(.print-card) { display: none; }
+  .container { max-width: 100%; }
+  .output { display: block !important; }
+  .output-section.print-card { border: none; }
+  .output-section.print-card .head { display: none; }
+  .output-section.print-card .body { padding: 0; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="header">
+    <h1>残6届け用紙 入力フォーム</h1>
+    <p>
+      入力後、「送信」ボタンを押すと(1)スプレッドシートに転記しやすいデータ形式と(2)印刷可能な届出用紙プレビューが表示されます。<br>
+      ※このフォームは静的HTMLです。サーバーには送信されません。
+    </p>
+  </div>
+
+  <!-- 入力フォーム -->
+  <div class="paper">
+    <div class="paper-title">高3 残6届け用紙</div>
+    
+    <div class="row">
+      <input type="number" class="num" id="fm-grade" placeholder="3" min="1" max="3">
+      <span class="lbl">年</span>
+      <input type="number" class="num" id="fm-class" placeholder="2" min="1" max="9">
+      <span class="lbl">組</span>
+      <input type="number" class="num" id="fm-number" placeholder="2" min="1" max="40">
+      <span class="lbl">番</span>
+      <span class="lbl" style="margin-left:16px;">生徒氏名</span>
+      <input type="text" class="name" id="fm-name" placeholder="山田 太郎">
+    </div>
+    
+    <div class="row">
+      <span class="lbl">授業名:(</span>
+      <input type="text" class="subject" id="fm-subject" placeholder="化学基礎">
+      <span class="lbl">)</span>
+    </div>
+    
+    <div class="row">
+      <span class="spacer"></span>
+      <span class="lbl">講座担当者名</span>
+      <input type="text" class="teacher" id="fm-teacher" placeholder="教科担当の氏名">
+    </div>
+    
+    <div class="row">
+      <span class="spacer"></span>
+      <input type="number" class="num" id="fm-asof-month" placeholder="月" min="1" max="12">
+      <span class="lbl">月</span>
+      <input type="number" class="num" id="fm-asof-day" placeholder="日" min="1" max="31">
+      <span class="lbl">日 現在</span>
+    </div>
+    
+    <div class="row">
+      <span class="spacer"></span>
+      <span class="lbl">欠席</span>
+      <input type="number" class="num-md" id="fm-absent" placeholder="10" min="0">
+      <span class="lbl">時間 / 残り</span>
+      <input type="number" class="num-md" id="fm-remain" placeholder="6" min="0">
+      <span class="lbl">時間</span>
+    </div>
+    
+    <div class="divider"></div>
+    
+    <div class="row">
+      <span class="lbl">届出日付:</span>
+      <input type="number" class="num" id="fm-submit-month" placeholder="月" min="1" max="12">
+      <span class="lbl">月</span>
+      <input type="number" class="num" id="fm-submit-day" placeholder="日" min="1" max="31">
+      <span class="lbl">日</span>
+    </div>
+    
+    <div class="row">
+      <span class="lbl">備考 (任意):</span>
+    </div>
+    <textarea id="fm-note" placeholder="保護者連絡状況、診断書の有無、復帰見込みなど"></textarea>
+  </div>
+  
+  <div class="buttons">
+    <button class="btn" id="fm-submit">送信(データ出力&用紙プレビュー)</button>
+    <button class="btn secondary" id="fm-clear">クリア</button>
+    <button class="btn secondary" id="fm-fill-example">サンプル入力</button>
+  </div>
+  
+  <!-- 結果表示エリア -->
+  <div class="output" id="output">
+    <div id="judge-area"></div>
+    
+    <div class="output-section">
+      <div class="head">
+        <h3>スプレッドシート転記用データ</h3>
+        <span class="meta">タブ区切り(TSV)</span>
+      </div>
+      <div class="body">
+        <pre class="output-code" id="output-tsv"></pre>
+        <div class="hint">↑ 全選択してコピー → スプレッドシートの「残時数報告」シートに貼り付け</div>
+      </div>
+    </div>
+    
+    <div class="output-section print-card">
+      <div class="head">
+        <h3>届出用紙プレビュー</h3>
+        <button class="btn secondary" style="padding:6px 14px;font-size:12px;" id="fm-print">印刷</button>
+      </div>
+      <div class="body" style="padding:0;">
+        <div class="print-paper" id="preview"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const $ = sel => document.querySelector(sel);
+
+const fields = {
+  grade: $("#fm-grade"),
+  cls: $("#fm-class"),
+  number: $("#fm-number"),
+  name: $("#fm-name"),
+  subject: $("#fm-subject"),
+  teacher: $("#fm-teacher"),
+  asofMonth: $("#fm-asof-month"),
+  asofDay: $("#fm-asof-day"),
+  absent: $("#fm-absent"),
+  remain: $("#fm-remain"),
+  submitMonth: $("#fm-submit-month"),
+  submitDay: $("#fm-submit-day"),
+  note: $("#fm-note"),
+};
+
+function getValues() {
+  const v = {};
+  for (const k in fields) v[k] = fields[k].value.trim();
+  return v;
+}
+
+function validate(v) {
+  const missing = [];
+  if (!v.grade) missing.push("学年");
+  if (!v.cls) missing.push("組");
+  if (!v.number) missing.push("番");
+  if (!v.name) missing.push("生徒氏名");
+  if (!v.subject) missing.push("授業名");
+  if (!v.teacher) missing.push("講座担当者名");
+  if (!v.asofMonth || !v.asofDay) missing.push("現在日付");
+  if (!v.absent) missing.push("欠席時間");
+  if (!v.remain) missing.push("残り時間");
+  if (!v.submitMonth || !v.submitDay) missing.push("届出日付");
+  return missing;
+}
+
+function inferYear(month) {
+  const m = parseInt(month, 10);
+  if (m >= 1 && m <= 3) return 2026;
+  return 2025;
+}
+
+function buildOutput(v) {
+  const asofYear = inferYear(v.asofMonth);
+  const submitYear = inferYear(v.submitMonth);
+  const asofDate = `${asofYear}-${String(v.asofMonth).padStart(2,'0')}-${String(v.asofDay).padStart(2,'0')}`;
+  const submitDate = `${submitYear}-${String(v.submitMonth).padStart(2,'0')}-${String(v.submitDay).padStart(2,'0')}`;
+  
+  const labelMap = [
+    ["届出日付", submitDate],
+    ["現在日付", asofDate],
+    ["学年", v.grade],
+    ["組", v.cls],
+    ["番", v.number],
+    ["生徒氏名", v.name],
+    ["授業名", v.subject],
+    ["科目コード", ""],
+    ["講座担当者名", v.teacher],
+    ["欠席時間", v.absent],
+    ["残り時間", v.remain],
+    ["教務確認", ""],
+    ["担任確認", ""],
+    ["備考", v.note],
+  ];
+  const displayLines = labelMap.map(([k, val]) =>
+    `<span class="label">${k.padEnd(8, ' ')}</span>  ${val || '(空欄)'}`
+  ).join("\n");
+  
+  return { displayLines, asofDate, submitDate };
+}
+
+function buildPreview(v) {
+  return `
+    <div class="p-title">高3 残6届け用紙</div>
+    
+    <div class="p-row">
+      <span>${v.grade}年</span>
+      <span class="field">${v.grade}</span>
+      <span>組</span>
+      <span class="field">${v.cls}</span>
+      <span>番</span>
+      <span class="field">${v.number}</span>
+      <span style="margin-left:16px;">生徒氏名</span>
+      <span class="field long">${v.name}</span>
+    </div>
+    
+    <div class="p-row">
+      <span>授業名:(</span>
+      <span class="field long">${v.subject}</span>
+      <span>)</span>
+    </div>
+    
+    <div class="p-row" style="justify-content:flex-end;">
+      <span>講座担当者名</span>
+      <span class="field long">${v.teacher}</span>
+    </div>
+    
+    <div class="p-row" style="justify-content:flex-end;">
+      <span class="field">${v.asofMonth}</span>
+      <span>月</span>
+      <span class="field">${v.asofDay}</span>
+      <span>日 現在</span>
+    </div>
+    
+    <div class="p-row" style="justify-content:flex-end;">
+      <span>欠席</span>
+      <span class="field medium">${v.absent}</span>
+      <span>時間 / 残り</span>
+      <span class="field medium">${v.remain}</span>
+      <span>時間</span>
+    </div>
+    
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:30px;">
+      <div>
+        <span>届出日付:</span>
+        <span class="field">${v.submitMonth}</span>
+        <span>月</span>
+        <span class="field">${v.submitDay}</span>
+        <span>日</span>
+      </div>
+      <div class="stamps">
+        <div class="stamp">
+          <div class="lab">教務</div>
+          <div class="box"></div>
+        </div>
+        <div class="stamp">
+          <div class="lab">担任</div>
+          <div class="box"></div>
+        </div>
+      </div>
+    </div>
+    
+    ${v.note ? `<div style="margin-top:20px;font-size:12px;"><strong>備考:</strong>${v.note}</div>` : ''}
+    
+    <div class="p-footer">教務担当</div>
+  `;
+}
+
+function buildJudgeBanner(remain) {
+  const r = parseInt(remain, 10);
+  if (r <= 6) {
+    return `<div class="judge-banner critical">⚠ 残時数 ${r} → 面接対象に該当します(教務会議で議題化を推奨)</div>`;
+  } else if (r <= 10) {
+    return `<div class="judge-banner warning">⚠ 残時数 ${r} → 要注意ライン。担任への共有を推奨</div>`;
+  } else {
+    return `<div class="judge-banner ok">残時数 ${r} → 現時点では基準値以上です</div>`;
+  }
+}
+
+$("#fm-submit").addEventListener("click", () => {
+  const v = getValues();
+  const missing = validate(v);
+  if (missing.length > 0) {
+    alert("以下の項目を入力してください:\n\n" + missing.map(m => "・" + m).join("\n"));
+    return;
+  }
+  
+  const out = buildOutput(v);
+  $("#output-tsv").innerHTML = out.displayLines;
+  $("#preview").innerHTML = buildPreview(v);
+  $("#judge-area").innerHTML = buildJudgeBanner(v.remain);
+  $("#output").classList.add("show");
+  
+  setTimeout(() => $("#output").scrollIntoView({ behavior: "smooth", block: "start" }), 100);
+});
+
+$("#fm-clear").addEventListener("click", () => {
+  if (!confirm("入力内容をすべて消去しますか?")) return;
+  Object.values(fields).forEach(f => f.value = "");
+  $("#output").classList.remove("show");
+});
+
+$("#fm-fill-example").addEventListener("click", () => {
+  fields.grade.value = "1";
+  fields.cls.value = "2";
+  fields.number.value = "8";
+  fields.name.value = "太田 愛美";
+  fields.subject.value = "国語総合";
+  fields.teacher.value = "国語担当 田中";
+  fields.asofMonth.value = "2";
+  fields.asofDay.value = "8";
+  fields.absent.value = "35";
+  fields.remain.value = "6";
+  fields.submitMonth.value = "2";
+  fields.submitDay.value = "10";
+  fields.note.value = "1学期から欠席多め。2学期に持ち直したが3学期にまた増加傾向";
+});
+
+$("#fm-print").addEventListener("click", () => {
+  window.print();
+});
+</script>
+
+</body>
+</html>
